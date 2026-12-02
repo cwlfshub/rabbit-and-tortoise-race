@@ -1,76 +1,26 @@
 "use strict";
-const RACE_SECONDS=30, FINISH_TAPS=100;
-const $=id=>document.getElementById(id);
-let rabbitTaps=0,tortoiseTaps=0,running=false,musicOn=true,startTime=0,timerId=null,musicTimer=null,noteIndex=0,audioCtx=null;
-// Optional: paste your deployed Google Apps Script /exec URL here later.
-const SCORE_API="";
-// Fast, original arcade-style melody generated in-browser. No external audio file required.
-const melody=[523.25,659.25,783.99,1046.5,783.99,880,987.77,783.99,659.25,783.99,987.77,1174.66,1046.5,987.77,783.99,659.25];
-
-function tone(freq,duration=.075,volume=.03,type="square"){
-  if(!musicOn)return;
-  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==="suspended")audioCtx.resume();
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),now=audioCtx.currentTime;
-  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,now);g.gain.exponentialRampToValueAtTime(.001,now+duration);
-  o.connect(g).connect(audioCtx.destination);o.start(now);o.stop(now+duration);
-}
-function startMusic(){stopMusic();if(!musicOn)return;const beat=()=>{tone(melody[noteIndex++%melody.length],.075,.026);musicTimer=setTimeout(beat,105)};beat()}
-function stopMusic(){clearTimeout(musicTimer);musicTimer=null}
-function namesValid(){return $("rabbitName").value.trim()&&$("tortoiseName").value.trim()}
-function validateNames(){$("joinBtn").disabled=!namesValid()}
-function show(id){["joinScreen","raceScreen","resultScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
-function updatePositions(){
-  $("rabbitScore").textContent=rabbitTaps;$("tortoiseScore").textContent=tortoiseTaps;
-  $("rabbitRacer").style.left=(4+Math.min(rabbitTaps/FINISH_TAPS,1)*88)+"%";
-  $("tortoiseRacer").style.left=(4+Math.min(tortoiseTaps/FINISH_TAPS,1)*88)+"%";
-}
-async function startRace(){
-  if(!namesValid())return;
-  const rn=$("rabbitName").value.trim(),tn=$("tortoiseName").value.trim();
-  $("rabbitHeaderName").textContent=rn;$("tortoiseHeaderName").textContent=tn;
-  $("rabbitTapLabel").textContent="TAP "+rn.toUpperCase()+"!";$("tortoiseTapLabel").textContent="TAP "+tn.toUpperCase()+"!";
-  rabbitTaps=tortoiseTaps=0;running=false;updatePositions();$("timer").textContent=RACE_SECONDS.toFixed(1);show("raceScreen");
-  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-  const c=$("countdown");c.classList.remove("hidden");
-  for(const n of [3,2,1]){c.textContent=n;tone(440,.11,.05);await new Promise(r=>setTimeout(r,650))}
-  c.textContent="GO!";tone(880,.16,.06);await new Promise(r=>setTimeout(r,450));c.classList.add("hidden");
-  startTime=performance.now();running=true;startMusic();timerId=setInterval(updateTimer,50);
-}
-function updateTimer(){
-  if(!running)return;
-  const left=Math.max(0,RACE_SECONDS-(performance.now()-startTime)/1000);$("timer").textContent=left.toFixed(1);
-  if(left<=0)finishRace();
-}
-function tap(side){
-  if(!running)return;
-  if(side==="rabbit"){rabbitTaps++;if(rabbitTaps%10===0)tone(1046.5,.04,.017);}
-  else{tortoiseTaps++;if(tortoiseTaps%10===0)tone(880,.04,.017);}
-  updatePositions();
-  if(rabbitTaps>=FINISH_TAPS)finishRace("rabbit");else if(tortoiseTaps>=FINISH_TAPS)finishRace("tortoise");
-}
-function finishRace(forced){
-  if(!running)return;running=false;clearInterval(timerId);stopMusic();
-  const elapsed=Math.min(RACE_SECONDS,(performance.now()-startTime)/1000);
-  const winner=forced||(rabbitTaps===tortoiseTaps?"tie":rabbitTaps>tortoiseTaps?"rabbit":"tortoise");
-  const rn=$("rabbitName").value.trim(),tn=$("tortoiseName").value.trim();
-  $("winnerText").textContent=winner==="tie"?"It's a tie!":winner==="rabbit"?rn+" wins!":tn+" wins!";
-  $("resultText").innerHTML="🐇 "+escapeHtml(rn)+": <b>"+rabbitTaps+" taps</b><br>🐢 "+escapeHtml(tn)+": <b>"+tortoiseTaps+" taps</b><br>⏱️ "+elapsed.toFixed(2)+" sec";
-  show("resultScreen");victory();confetti();saveResults(winner,elapsed);
-}
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
-function victory(){[523.25,659.25,783.99,1046.5].forEach((n,i)=>setTimeout(()=>tone(n,.22,.055,"triangle"),i*120))}
-function confetti(){const colors=["#fb7185","#facc15","#22c55e","#38bdf8","#a78bfa"];for(let i=0;i<50;i++){const e=document.createElement("i");e.className="confetti";e.style.left=Math.random()*100+"vw";e.style.background=colors[i%colors.length];e.style.animationDelay=Math.random()*.45+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),2400)}}
-async function saveScore(data){if(!SCORE_API)return;try{await fetch(SCORE_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})}catch(e){console.error("Score save failed",e)}}
-function saveResults(winner,time){
-  if(!SCORE_API)return;const rn=$("rabbitName").value.trim(),tn=$("tortoiseName").value.trim();const raceId="RACE-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
-  saveScore({raceId,playerName:rn,character:"Rabbit",score:rabbitTaps,time:Number(time.toFixed(2)),result:winner==="tie"?"Draw":winner==="rabbit"?"Win":"Loss",opponent:tn});
-  saveScore({raceId,playerName:tn,character:"Tortoise",score:tortoiseTaps,time:Number(time.toFixed(2)),result:winner==="tie"?"Draw":winner==="tortoise"?"Win":"Loss",opponent:rn});
-}
-function reset(newPlayers=true){running=false;clearInterval(timerId);stopMusic();rabbitTaps=tortoiseTaps=0;updatePositions();if(newPlayers){$("rabbitName").value="";$("tortoiseName").value="";validateNames();show("joinScreen")}else startRace()}
-$("rabbitName").addEventListener("input",validateNames);$("tortoiseName").addEventListener("input",validateNames);$("joinBtn").addEventListener("click",startRace);
-$("rabbitTap").addEventListener("pointerdown",e=>{e.preventDefault();tap("rabbit")});$("tortoiseTap").addEventListener("pointerdown",e=>{e.preventDefault();tap("tortoise")});
-$("musicBtn").addEventListener("click",()=>{musicOn=!musicOn;$("musicBtn").textContent=musicOn?"🎵 Music On":"🔇 Music Off";if(running)(musicOn?startMusic():stopMusic())});
-$("resetBtn").addEventListener("click",()=>reset(true));$("againBtn").addEventListener("click",startRace);$("newPlayersBtn").addEventListener("click",()=>reset(true));
-window.addEventListener("keydown",e=>{if(e.code==="KeyA"||e.code==="KeyS")tap("rabbit");if(e.code==="KeyK"||e.code==="KeyL")tap("tortoise")});
-validateNames();
+// Paste the deployed Google Apps Script Web App /exec URL below.
+const API_URL="PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE";
+const $=id=>document.getElementById(id);let room="",token="",role="",state=null,pollTimer=null,sendTimer=null,pendingScore=0,running=false,musicOn=true,audioCtx=null,musicTimer=null,note=0;
+const tune=[523.25,659.25,783.99,1046.5,783.99,880,987.77,783.99,659.25,783.99,987.77,1174.66];
+function show(id){["lobby","waiting","race","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+async function api(action,data={}){if(API_URL.startsWith("PASTE_"))throw Error("Add your Apps Script /exec URL in game.js first.");const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,...data})});return r.json()}
+function name(){return $("playerName").value.trim()}
+$("showJoinBtn").onclick=()=>$("joinBox").classList.toggle("hidden");
+$("createBtn").onclick=async()=>{if(!name())return msg("Enter your name first.");try{const x=await api("create",{name:name()});room=x.room;token=x.token;role="rabbit";enterWaiting()}catch(e){msg(e.message,true)}};
+$("joinBtn").onclick=async()=>{if(!name())return msg("Enter your name first.");const code=$("roomInput").value.trim().toUpperCase();if(code.length!==6)return msg("Enter a 6-character room code.");try{const x=await api("join",{room:code,name:name()});room=x.room;token=x.token;role="tortoise";enterWaiting()}catch(e){msg(e.message,true)}};
+function msg(t,err=false){$("lobbyMsg").textContent=t;$("lobbyMsg").classList.toggle("error",err)}
+function enterWaiting(){$("roomCode").textContent=room;show("waiting");startPolling()}
+function startPolling(){clearInterval(pollTimer);poll();pollTimer=setInterval(poll,700)}
+async function poll(){try{const x=await api("state",{room,token});if(!x.success)throw Error(x.error);state=x.game;renderState()}catch(e){$("syncStatus").textContent="Reconnecting…"}}
+function renderState(){if(!state)return;const ps=state.players||{};$("players").innerHTML=`<div class="player">🐇 ${esc(ps.rabbit?.name||"Waiting…")}</div><div class="player">🐢 ${esc(ps.tortoise?.name||"Waiting…")}</div>`;if(state.status==="waiting"){$("startBtn").classList.toggle("hidden",!(role==="rabbit"&&ps.tortoise));$("waitMsg").textContent=ps.tortoise?"Both players are ready!":"Waiting for Player 2…"}if(state.status==="countdown"||state.status==="racing"){if(!running)openRace();renderRace()}if(state.status==="finished")finishView()}
+$("startBtn").onclick=async()=>{try{await api("start",{room,token})}catch(e){$("waitMsg").textContent=e.message}};
+function openRace(){running=true;show("race");startMusic()}
+function renderRace(){const ps=state.players,r=ps.rabbit?.score||0,t=ps.tortoise?.score||0;const mine=ps[role],other=ps[role==="rabbit"?"tortoise":"rabbit"];$("meName").textContent=mine?.name;$("opponentName").textContent=other?.name;$("meIcon").textContent=role==="rabbit"?"🐇":"🐢";$("opponentIcon").textContent=role==="rabbit"?"🐢":"🐇";$("tapIcon").textContent=role==="rabbit"?"🐇":"🐢";$("meScore").textContent=(mine?.score||0)+" taps";$("opponentScore").textContent=(other?.score||0)+" taps";$("rabbitRacer").style.left=(4+Math.min(r/100,1)*88)+"%";$("tortoiseRacer").style.left=(4+Math.min(t/100,1)*88)+"%";const now=Date.now(),left=Math.max(0,30-(now-state.startAt)/1000);$("timer").textContent=left.toFixed(1);$("syncStatus").textContent="Online · Room "+room;if(state.status==="countdown"){const n=Math.ceil((state.startAt-now)/1000);$("countdown").textContent=n>0?n:"GO!";$("countdown").classList.remove("hidden")}else $("countdown").classList.add("hidden")}
+$("tapBtn").onpointerdown=e=>{e.preventDefault();if(!state||state.status!=="racing")return;pendingScore++;const mine=state.players[role];mine.score=(mine.score||0)+1;renderRace();clearTimeout(sendTimer);sendTimer=setTimeout(sendScore,100)};
+async function sendScore(){if(!pendingScore)return;const amount=pendingScore;pendingScore=0;try{await api("tap",{room,token,count:amount})}catch(e){pendingScore+=amount}}
+function finishView(){if(!running&&$("result").classList.contains("hidden")===false)return;running=false;stopMusic();$("countdown").classList.add("hidden");const ps=state.players,w=state.winner;$("winnerText").textContent=w==="tie"?"It's a tie!":ps[w].name+" wins!";$("resultText").innerHTML=`🐇 ${esc(ps.rabbit.name)}: <b>${ps.rabbit.score} taps</b><br>🐢 ${esc(ps.tortoise.name)}: <b>${ps.tortoise.score} taps</b>`;show("result")}
+$("newGameBtn").onclick=()=>location.reload();$("leaveBtn").onclick=()=>location.reload();
+function tone(f){if(!musicOn)return;if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.025,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.075);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.075)}
+function startMusic(){stopMusic();const beat=()=>{tone(tune[note++%tune.length]);musicTimer=setTimeout(beat,105)};if(musicOn)beat()}function stopMusic(){clearTimeout(musicTimer)}
+$("musicBtn").onclick=()=>{musicOn=!musicOn;$("musicBtn").textContent=musicOn?"🎵 Music On":"🔇 Music Off";musicOn?startMusic():stopMusic()};function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}

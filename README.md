@@ -1,21 +1,16 @@
-# Rabbit vs Tortoise Tap Race
+# Rabbit vs Tortoise Online Multiplayer
 
-A mobile-friendly, local two-player tapping game. Player 1 controls the rabbit and Player 2 controls the tortoise.
+This version lets two players use separate mobile devices through the same GitHub Pages link.
 
-## Play locally
-Open `index.html` in a modern browser. Sound begins only after pressing **Start Race**, as required by mobile browser autoplay rules.
+## Setup
+1. Create a Google Sheet and open Extensions > Apps Script.
+2. Paste `Code.gs`, run `setupSheet()` once, and authorize it.
+3. Deploy as a Web App: execute as you; access set so your intended players can open it.
+4. Copy the deployment URL ending `/exec`.
+5. In `game.js`, replace `PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE` with that URL.
+6. Upload `index.html`, `style.css`, and `game.js` to GitHub Pages.
 
-## Host on GitHub Pages
-1. Create a new GitHub repository.
-2. Upload `index.html`, `style.css`, and `game.js` to the repository root.
-3. Open **Settings > Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Select the `main` branch and `/ (root)`, then click **Save**.
-6. GitHub will display the published site address after deployment.
+## Play
+Player 1 creates a room and shares the six-character code. Player 2 opens the same GitHub link on another phone, enters a name, and joins with the code. Player 1 starts the race.
 
-## Controls
-- Phone/tablet: each player repeatedly taps their half of the screen.
-- Keyboard alternative: Rabbit uses A/S; Tortoise uses K/L.
-- The first player to 100 taps wins. If neither reaches 100 within 30 seconds, the player with more taps wins.
-
-The cheerful music is generated with the browser Web Audio API, so no external audio file or copyrighted song is required.
+Rooms expire after about six hours because this lightweight version uses Apps Script CacheService. Scores are permanently written to the `Scores` sheet.

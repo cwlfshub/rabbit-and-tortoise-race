@@ -1,52 +1,6 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#7dd3fc">
-  <title>Rabbit vs Tortoise Tap Race</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main class="app">
-  <section id="joinScreen" class="screen join-screen">
-    <div class="join-card">
-      <div class="people">👥</div>
-      <p class="eyebrow">2-PLAYER TAP RACE</p>
-      <h1>🐇 Rabbit <span>vs</span> Tortoise 🐢</h1>
-      <p class="intro">Both players use the same phone. Enter your names, choose your side, then tap as fast as you can for 30 seconds.</p>
-      <div class="name-grid">
-        <label class="name-box rabbit-box"><b>🐇 Player 1 · Rabbit</b><input id="rabbitName" maxlength="30" placeholder="Enter player name" autocomplete="off"></label>
-        <label class="name-box tortoise-box"><b>🐢 Player 2 · Tortoise</b><input id="tortoiseName" maxlength="30" placeholder="Enter player name" autocomplete="off"></label>
-      </div>
-      <button id="joinBtn" class="main-btn" disabled>Join Race &amp; Start</button>
-    </div>
-  </section>
-
-  <section id="raceScreen" class="screen race-screen hidden">
-    <header class="scorebar">
-      <div class="rabbit-text">🐇 <span id="rabbitHeaderName"></span> · <b id="rabbitScore">0</b></div>
-      <div class="timer"><small>TIME</small><b id="timer">30.0</b></div>
-      <div class="tortoise-text"><b id="tortoiseScore">0</b> · <span id="tortoiseHeaderName"></span> 🐢</div>
-    </header>
-    <div class="track">
-      <div class="finish finish-a"></div><div class="finish finish-b"></div>
-      <div class="lane"><div id="rabbitRacer" class="racer">🐇</div></div>
-      <div class="lane"><div id="tortoiseRacer" class="racer">🐢</div></div>
-    </div>
-    <div class="tap-grid">
-      <button id="rabbitTap" class="tap rabbit-tap"><span>🐇</span><b id="rabbitTapLabel">TAP!</b><small>Player 1</small></button>
-      <button id="tortoiseTap" class="tap tortoise-tap"><span>🐢</span><b id="tortoiseTapLabel">TAP!</b><small>Player 2</small></button>
-    </div>
-    <div class="controls"><button id="musicBtn">🎵 Music On</button><button id="resetBtn">↻ Reset</button></div>
-  </section>
-
-  <section id="resultScreen" class="screen result-screen hidden">
-    <div class="result-card"><div class="trophy">🏆</div><h2 id="winnerText"></h2><p id="resultText"></p><div class="result-actions"><button id="againBtn" class="main-btn">Race Again</button><button id="newPlayersBtn">New Players</button></div></div>
-  </section>
-
-  <div id="countdown" class="countdown hidden"></div>
-</main>
-<script src="game.js"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#7dd3fc"><title>Rabbit vs Tortoise Online Race</title><link rel="stylesheet" href="style.css"></head><body><main class="app">
+<section id="lobby" class="screen"><div class="card"><div class="hero">🐇 <span>VS</span> 🐢</div><p class="eyebrow">ONLINE 2-PLAYER TAP RACE</p><h1>Race on different phones</h1><p>Create a room or join with a 6-character room code.</p><input id="playerName" maxlength="24" placeholder="Your name" autocomplete="off"><div class="actions"><button id="createBtn" class="primary">Create Room</button><button id="showJoinBtn">Join Room</button></div><div id="joinBox" class="join-box hidden"><input id="roomInput" maxlength="6" placeholder="ROOM CODE" autocomplete="off"><button id="joinBtn" class="primary">Join</button></div><p id="lobbyMsg" class="msg"></p></div></section>
+<section id="waiting" class="screen hidden"><div class="card"><p class="eyebrow">ROOM CODE</p><div id="roomCode" class="room-code"></div><p>Share this code and the GitHub link with Player 2.</p><div id="players" class="players"></div><p id="waitMsg" class="msg">Waiting for another player…</p><button id="startBtn" class="primary hidden">Start Race</button><button id="leaveBtn">Leave room</button></div></section>
+<section id="race" class="screen race hidden"><header><div><span id="meIcon"></span> <b id="meName"></b><small id="meScore">0 taps</small></div><div class="timer"><small>TIME</small><b id="timer">30.0</b></div><div class="opponent"><b id="opponentName"></b> <span id="opponentIcon"></span><small id="opponentScore">0 taps</small></div></header><div class="track"><div class="finish"></div><div class="lane"><div id="rabbitRacer" class="racer">🐇</div></div><div class="lane"><div id="tortoiseRacer" class="racer">🐢</div></div></div><button id="tapBtn" class="tap"><span id="tapIcon"></span><b>TAP FAST!</b><small>Your taps are sent to the shared race</small></button><div class="controls"><button id="musicBtn">🎵 Music On</button><span id="syncStatus">Connecting…</span></div></section>
+<section id="result" class="screen hidden"><div class="card"><div class="trophy">🏆</div><h2 id="winnerText"></h2><p id="resultText"></p><button id="newGameBtn" class="primary">New Game</button></div></section>
+<div id="countdown" class="countdown hidden"></div></main><script src="game.js"></script></body></html>
