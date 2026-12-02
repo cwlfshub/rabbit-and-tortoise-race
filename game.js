@@ -1,6 +1,6 @@
 "use strict";
 // Paste the deployed Google Apps Script Web App /exec URL below.
-const API_URL="PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE";
+const API_URL="const API_URL="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";";
 const $=id=>document.getElementById(id);let room="",token="",role="",state=null,pollTimer=null,sendTimer=null,pendingScore=0,running=false,musicOn=true,audioCtx=null,musicTimer=null,note=0;
 const tune=[523.25,659.25,783.99,1046.5,783.99,880,987.77,783.99,659.25,783.99,987.77,1174.66];
 function show(id){["lobby","waiting","race","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
