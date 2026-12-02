@@ -1,63 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#7dd3fc">
   <title>Rabbit vs Tortoise Tap Race</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="game-shell">
-    <header>
+<main class="app">
+  <section id="joinScreen" class="screen join-screen">
+    <div class="join-card">
+      <div class="people">👥</div>
       <p class="eyebrow">2-PLAYER TAP RACE</p>
-      <h1>Rabbit <span>vs</span> Tortoise</h1>
-      <p class="instructions">Tap your side as fast as you can. Reach the finish first, or be furthest ahead when 30 seconds ends!</p>
-    </header>
-
-    <section class="scoreboard" aria-live="polite">
-      <div class="player-card rabbit-card"><strong>🐇 Rabbit</strong><span id="rabbitTaps">0 taps</span></div>
-      <div class="timer-wrap"><span>TIME</span><strong id="timer">30.0</strong></div>
-      <div class="player-card tortoise-card"><strong>🐢 Tortoise</strong><span id="tortoiseTaps">0 taps</span></div>
-    </section>
-
-    <section class="track" id="track">
-      <div class="finish-line" aria-hidden="true"><span>🏁</span></div>
-      <div class="lane rabbit-lane">
-        <div class="lane-label">RABBIT</div>
-        <div class="racer" id="rabbitRacer" aria-label="Rabbit racer">🐇</div>
+      <h1>🐇 Rabbit <span>vs</span> Tortoise 🐢</h1>
+      <p class="intro">Both players use the same phone. Enter your names, choose your side, then tap as fast as you can for 30 seconds.</p>
+      <div class="name-grid">
+        <label class="name-box rabbit-box"><b>🐇 Player 1 · Rabbit</b><input id="rabbitName" maxlength="30" placeholder="Enter player name" autocomplete="off"></label>
+        <label class="name-box tortoise-box"><b>🐢 Player 2 · Tortoise</b><input id="tortoiseName" maxlength="30" placeholder="Enter player name" autocomplete="off"></label>
       </div>
-      <div class="lane tortoise-lane">
-        <div class="lane-label">TORTOISE</div>
-        <div class="racer" id="tortoiseRacer" aria-label="Tortoise racer">🐢</div>
-      </div>
-    </section>
-
-    <section class="tap-zone-wrap">
-      <button class="tap-zone rabbit-tap" id="rabbitTap" disabled aria-label="Tap for Rabbit">
-        <span class="tap-emoji">🐇</span><strong>TAP RABBIT!</strong><small>Player 1</small>
-      </button>
-      <button class="tap-zone tortoise-tap" id="tortoiseTap" disabled aria-label="Tap for Tortoise">
-        <span class="tap-emoji">🐢</span><strong>TAP TORTOISE!</strong><small>Player 2</small>
-      </button>
-    </section>
-
-    <section class="controls">
-      <button id="startBtn" class="primary">Start Race</button>
-      <button id="musicBtn" class="secondary" aria-pressed="true">🎵 Music: On</button>
-      <button id="resetBtn" class="secondary">Reset</button>
-    </section>
-
-    <div class="countdown" id="countdown" hidden aria-live="assertive"></div>
-    <div class="modal" id="resultModal" hidden>
-      <div class="modal-card">
-        <div id="winnerEmoji" class="winner-emoji">🏆</div>
-        <h2 id="winnerText">Rabbit wins!</h2>
-        <p id="resultText"></p>
-        <button id="playAgainBtn" class="primary">Race Again</button>
-      </div>
+      <button id="joinBtn" class="main-btn" disabled>Join Race &amp; Start</button>
     </div>
-  </main>
-  <script src="game.js"></script>
+  </section>
+
+  <section id="raceScreen" class="screen race-screen hidden">
+    <header class="scorebar">
+      <div class="rabbit-text">🐇 <span id="rabbitHeaderName"></span> · <b id="rabbitScore">0</b></div>
+      <div class="timer"><small>TIME</small><b id="timer">30.0</b></div>
+      <div class="tortoise-text"><b id="tortoiseScore">0</b> · <span id="tortoiseHeaderName"></span> 🐢</div>
+    </header>
+    <div class="track">
+      <div class="finish finish-a"></div><div class="finish finish-b"></div>
+      <div class="lane"><div id="rabbitRacer" class="racer">🐇</div></div>
+      <div class="lane"><div id="tortoiseRacer" class="racer">🐢</div></div>
+    </div>
+    <div class="tap-grid">
+      <button id="rabbitTap" class="tap rabbit-tap"><span>🐇</span><b id="rabbitTapLabel">TAP!</b><small>Player 1</small></button>
+      <button id="tortoiseTap" class="tap tortoise-tap"><span>🐢</span><b id="tortoiseTapLabel">TAP!</b><small>Player 2</small></button>
+    </div>
+    <div class="controls"><button id="musicBtn">🎵 Music On</button><button id="resetBtn">↻ Reset</button></div>
+  </section>
+
+  <section id="resultScreen" class="screen result-screen hidden">
+    <div class="result-card"><div class="trophy">🏆</div><h2 id="winnerText"></h2><p id="resultText"></p><div class="result-actions"><button id="againBtn" class="main-btn">Race Again</button><button id="newPlayersBtn">New Players</button></div></div>
+  </section>
+
+  <div id="countdown" class="countdown hidden"></div>
+</main>
+<script src="game.js"></script>
 </body>
 </html>
